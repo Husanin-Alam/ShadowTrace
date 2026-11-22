@@ -136,19 +136,35 @@ pytest          # 61 tests: unit tests per module + end-to-end integration
 ## CLI reference
 
 ```
-shadowtrace TARGET [options]
+shadowtrace TARGET [options]        (alias: shadowtracer)
+```
+
+Scan types — nmap-style: one switch picks a whole strategy
+(explicit `--depth` / `--versions` / `--baseline-probes` flags override it):
+
+| Type | What it does | Profile |
+|---|---|---|
+| `full` *(default)* | crawl + JS extraction + version variations + spec comparison + baseline + verification | depth 2, v1–v2, 5 probes |
+| `quick` `-s quick` | fast look around | depth 1, v1 only, 3 probes |
+| `deep` `-s deep` | thorough | depth 3, v1–v3, 8 probes |
+| `passive` `-s passive` | discovery only: extract & compare with the spec, **zero** baseline/verification requests | findings stay unverified |
+
+```
+shadowtrace http://127.0.0.1:5001 --local              # full scan (default)
+shadowtrace http://127.0.0.1:5001 --local -s quick     # quick scan
+shadowtrace http://127.0.0.1:5001 --local -s passive   # passive discovery only
 
 safety gates:
   --local                 scan only a localhost target (our own test app)
   --i-am-authorized       confirm written authorization for external targets
 
 scan tuning:
-  --depth N               crawl depth (default 2)
+  --depth N               crawl depth (scan types set their own default)
   --delay SECONDS         politeness delay between requests (default 0.5)
   --timeout SECONDS       per-request timeout (default 10)
   --max-requests N        scan-wide request budget (default 500)
   --versions v1,v2        version tags for variations (limited, capped)
-  --baseline-probes N     random not-found probes (default 5)
+  --baseline-probes N     random not-found probes
   --output-dir DIR        where reports are written (default: reports/)
   --ground-truth FILE     JSON list of known endpoints -> detection metrics
   -v, --verbose           verbose logging

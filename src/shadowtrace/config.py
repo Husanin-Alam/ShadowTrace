@@ -9,6 +9,27 @@ from urllib.parse import urlparse
 MAX_VERSION_TAGS = 5  # hard cap on the configurable version list
 _VERSION_RE = re.compile(r"^v[0-9]+$")
 
+# CLI defaults (must stay in sync with the argparse defaults in cli.py) —
+# used to tell "user gave this flag" apart from "flag at its default".
+_ARG_DEFAULTS = {"depth": 2, "versions": "v1,v2", "baseline_probes": 5}
+
+# Scan profiles, nmap-style: one switch chooses a whole scan strategy.
+#   full    - the default pipeline: crawl, JS, versions, spec, baseline, verify
+#   quick   - fast look around: shallower crawl, v1 only, fewer baseline probes
+#   deep    - thorough: deeper crawl, v1-v3 variations, more baseline probes
+#   passive - discovery only: extract & compare with the spec, send NO
+#             verification or baseline probe requests (all findings unverified)
+SCAN_PROFILES: dict[str, dict[str, object]] = {
+    "full":    {"depth": 2, "versions": ["v1", "v2"],
+                "baseline_probes": 5, "verify": True},
+    "quick":   {"depth": 1, "versions": ["v1"],
+                "baseline_probes": 3, "verify": True},
+    "deep":    {"depth": 3, "versions": ["v1", "v2", "v3"],
+                "baseline_probes": 8, "verify": True},
+    "passive": {"depth": 2, "versions": ["v1", "v2"],
+                "baseline_probes": 0, "verify": False},
+}
+
 
 class ConfigError(ValueError):
     """Raised when the user supplies an invalid target or option."""
@@ -28,6 +49,8 @@ class ScanConfig:
     max_requests: int = 500
     output_dir: str = "reports"
     versions: list[str] = field(default_factory=lambda: ["v1", "v2"])
+    scan_profile: str = "full"        # full | quick | deep | passive
+    verify: bool = True               # False in the passive profile
     baseline_probes: int = 5
     reject_threshold: float = 0.90
     uncertain_threshold: float = 0.75
@@ -78,18 +101,47 @@ def build_config(args: object) -> ScanConfig:
     """Build a ScanConfig from parsed argparse-style attributes.
 
     `args` must provide: target, depth, delay, timeout, max_requests,
-    output_dir, versions, local, i_am_authorized, ground_truth.
+    output_dir, versions, scan, local, i_am_authorized, ground_truth.
+
+    The scan profile (nmap-style, ``-s``/``--scan``) supplies depth, versions
+    and probe count; an explicit flag on the command line always overrides
+    the profile's value for that setting.
     """
     target = normalize_target(getattr(args, "target", ""))
-    versions = parse_versions(getattr(args, "versions", "v1,v2"))
+
+    profile_name = (getattr(args, "scan", None) or "full").strip().lower()
+    if profile_name not in SCAN_PROFILES:
+        raise ConfigError(
+            f"unknown scan type {profile_name!r} — choose from: "
+            + ", ".join(sorted(SCAN_PROFILES))
+        )
+    preset = SCAN_PROFILES[profile_name]
+
+    versions_raw = getattr(args, "versions", _ARG_DEFAULTS["versions"])
+    if versions_raw != _ARG_DEFAULTS["versions"]:
+        versions = parse_versions(versions_raw)          # explicit --versions wins
+    else:
+        versions = list(preset["versions"])              # type: ignore[list-item]
+
+    depth = int(getattr(args, "depth", _ARG_DEFAULTS["depth"]))
+    if depth == _ARG_DEFAULTS["depth"]:
+        depth = int(preset["depth"])                     # type: ignore[arg-type]
+
+    probes = int(getattr(args, "baseline_probes", _ARG_DEFAULTS["baseline_probes"]))
+    if probes == _ARG_DEFAULTS["baseline_probes"]:
+        probes = int(preset["baseline_probes"])          # type: ignore[arg-type]
+
     return ScanConfig(
         target=target,
-        depth=int(getattr(args, "depth", 2)),
+        depth=depth,
         delay=float(getattr(args, "delay", 0.5)),
         timeout=float(getattr(args, "timeout", 10.0)),
         max_requests=int(getattr(args, "max_requests", 500)),
         output_dir=getattr(args, "output_dir", "reports"),
         versions=versions,
+        scan_profile=profile_name,
+        verify=bool(preset["verify"]),
+        baseline_probes=probes,
         local_mode=bool(getattr(args, "local", False)),
         i_am_authorized=bool(getattr(args, "i_am_authorized", False)),
         ground_truth_path=getattr(args, "ground_truth", "") or "",

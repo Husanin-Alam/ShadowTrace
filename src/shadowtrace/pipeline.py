@@ -85,14 +85,29 @@ def run_scan(
         spec = parse_spec_text(spec_text, spec_url)
     progress(f"      {spec.source_url if spec else 'no public spec found'}")
 
-    progress("[7/9] learning not-found baseline ...")
-    profile = baseline_mod.learn_baseline(client, config)
-    suffix = " (catch-all decoy detected!)" if profile.catch_all_suspect else ""
-    progress(f"      {len(profile.groups)} baseline response group(s){suffix}")
+    if config.verify:
+        progress("[7/9] learning not-found baseline ...")
+        base_profile = baseline_mod.learn_baseline(client, config)
+        suffix = " (catch-all decoy detected!)" if base_profile.catch_all_suspect else ""
+        progress(f"      {len(base_profile.groups)} baseline response group(s){suffix}")
 
-    progress("[8/9] verifying candidates (read-only GET) ...")
-    results = verifier.verify(client, candidates, profile, config)
-    progress(f"      verification done ({client.requests_sent} requests sent)")
+        progress("[8/9] verifying candidates (read-only GET) ...")
+        results = verifier.verify(client, candidates, base_profile, config)
+        progress(f"      verification done ({client.requests_sent} requests sent)")
+    else:
+        progress("[7/9] passive profile: skipping baseline probes and "
+                 "candidate verification ...")
+        base_profile = baseline_mod.BaselineProfile()
+        results = [
+            VerifiedResult(
+                candidate=candidate, verdict="uncertain",
+                reason="passive scan type: candidate not verified "
+                       "(no verification requests were sent)",
+            )
+            for candidate in candidates
+        ]
+        progress(f"      {len(results)} unverified candidate(s) "
+                 f"({client.requests_sent} requests sent so far)")
 
     findings_all = [_to_finding(r) for r in results]
     findings_all = doc_comparator.label_findings(findings_all, spec)
@@ -125,7 +140,7 @@ def run_scan(
     metrics.not_found_count = sum(1 for f in rejected if f.verdict == "not_found")
 
     json_path, md_path = reporter.write_reports(
-        config, metrics, kept, rejected, profile, started,
+        config, metrics, kept, rejected, base_profile, started,
         policy_notes=client.policy_notes,
     )
     reporter.print_console_summary(metrics, kept, rejected, json_path, md_path)

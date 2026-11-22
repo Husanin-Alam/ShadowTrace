@@ -21,9 +21,23 @@ ethics & scope:
   own or have explicit written permission to test. All requests are read-only
   (GET/HEAD/OPTIONS), same-origin, rate-limited, and never modify the target.
 
+scan types (nmap-style: pick one with -s/--scan; default is full):
+  full     default pipeline: crawl + JS extraction + version variations +
+           spec comparison + baseline learning + read-only verification
+  quick    fast look: crawl depth 1, v1 variations only, 3 baseline probes
+  deep     thorough: crawl depth 3, v1-v3 variations, 8 baseline probes
+  passive  discovery only: crawl + extract + compare with the spec, sending
+           NO baseline/verification requests (findings stay unverified)
+
+  explicit tuning flags (--depth, --versions, --baseline-probes) override
+  whatever the chosen scan type would use.
+
 examples:
-  # scan the team's own controlled test application (no authorization flag)
+  # default scan of the team's own controlled test application
   shadowtrace http://127.0.0.1:5001 --local
+
+  # quick scan
+  shadowtrace http://127.0.0.1:5001 --local -s quick
 
   # authorized external scan (public IP verified; private ranges refused)
   shadowtrace https://api.example.com --i-am-authorized --delay 1.0
@@ -43,8 +57,15 @@ def build_parser() -> argparse.ArgumentParser:
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     parser.add_argument("target", help="target URL, e.g. http://127.0.0.1:5001")
+    scan = parser.add_argument_group("scan type (nmap-style)")
+    scan.add_argument("-s", "--scan", dest="scan",
+                      choices=("full", "quick", "deep", "passive"),
+                      default=None,
+                      help="scan strategy: full (default), quick, deep, or "
+                           "passive (no verification requests)")
     parser.add_argument("--depth", type=int, default=2,
-                        help="crawl depth for same-origin pages (default: 2)")
+                        help="crawl depth for same-origin pages (default: 2; "
+                             "scan types set their own)")
     parser.add_argument("--delay", type=float, default=0.5,
                         help="politeness delay between requests in seconds "
                              "(default: 0.5)")
@@ -94,6 +115,7 @@ def main(argv: list[str] | None = None) -> int:
 
     print(f"ShadowTrace {__version__} — authorized security research only")
     print(f"  target: {config.target}")
+    print(f"  scan  : {config.scan_profile} (verify={'on' if config.verify else 'off'})")
     print("  scope : same-origin, read-only (GET/HEAD/OPTIONS), rate-limited")
 
     try:

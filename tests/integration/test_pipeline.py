@@ -98,3 +98,41 @@ def test_cli_requires_local_flag_for_localhost(tmp_path: Path,
     rc = cli.main(["http://127.0.0.1:9", "--output-dir", str(tmp_path)])
     assert rc == 2
     assert "--i-am-authorized" in capsys.readouterr().err
+
+
+def test_passive_scan_sends_no_verification_requests(
+        live_app: str, tmp_path: Path) -> None:
+    """The passive profile extracts and compares, but never probes candidates."""
+    rc = cli.main([
+        live_app, "--local", "--delay", "0", "-s", "passive",
+        "--output-dir", str(tmp_path),
+    ])
+    assert rc == 0
+    report = json.loads((tmp_path / "report.json").read_text(encoding="utf-8"))
+
+    # only crawl + JS + spec requests happen — no baseline probes, no
+    # candidate verification (far fewer than the ~25 of a full scan)
+    assert report["metrics"]["requests_sent"] < 12
+    assert report["metrics"]["uncertain_count"] == \
+        report["metrics"]["candidates_tested"]
+    assert all(f["verdict"] == "uncertain" for f in report["findings"])
+    assert any("not verified" in f["reason"] for f in report["findings"])
+    # discovery still worked: hidden v1 paths were extracted and compared
+    paths = {f["path"] for f in report["findings"]}
+    assert "/api/v1/admin/backup" in paths
+    by_path = {f["path"]: f for f in report["findings"]}
+    assert by_path["/api/v1/admin/backup"]["documented"] == "no"
+    assert by_path["/api/v2/users"]["documented"] == "yes"
+
+
+def test_quick_scan_profile(live_app: str, tmp_path: Path) -> None:
+    rc = cli.main([
+        live_app, "--local", "--delay", "0", "-s", "quick",
+        "--output-dir", str(tmp_path),
+    ])
+    assert rc == 0
+    report = json.loads((tmp_path / "report.json").read_text(encoding="utf-8"))
+    assert report["scan"]["config"]["versions"] == ["v1"]
+    # quick scan still verifies: hidden v1 endpoint confirmed
+    confirmed = {f["path"] for f in report["findings"] if f["verdict"] == "exists"}
+    assert "/api/v1/users" in confirmed
