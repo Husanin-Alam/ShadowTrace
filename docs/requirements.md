@@ -141,5 +141,5 @@ These points were clarified during planning and confirmed by supervisor review:
 - Objectives 4 → FR11, FR12, FR13
 - Expected Outcome 2 → FR14
 - Scope exclusions → §2.2 of this document
-- Security rules (AGENTS.md §5) → NFR1, NFR2, FR15, FR16, FR17, FR18
+- Security rules (project security policy) → NFR1, NFR2, FR15, FR16, FR17, FR18
 - Supervisor review points → D1, D3, D5, D6, FR16, FR17, FR18, NFR10

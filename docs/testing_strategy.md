@@ -32,7 +32,7 @@ versioner tests cover the configurable limited set.
 Tool: **pytest** (single command runs everything: `pytest`).
 Layout: `tests/unit/`, `tests/integration/`, `tests/fixtures/`.
 
-Rule from AGENTS.md §6: **a module is not "done" until its tests pass and are
+Rule: **a module is not "done" until its tests pass and are
 merged with it.**
 
 ## 3. Unit Testing Approach

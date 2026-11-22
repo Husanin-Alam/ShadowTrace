@@ -200,6 +200,5 @@ targets documented or explicitly deferred.
 - Suggested split for M2/M3: Member A = crawler + JS collector; Member B =
   extractor + versioner + Swagger discovery; Member C = test app + fixtures.
 - M4–M5: rotate pairs so everyone touches verification and reporting.
-- Every module merges only with: docstrings, type hints, and passing tests
-  (AGENTS.md §6).
+- Every module merges only with: docstrings, type hints, and passing tests.
 - Weekly 30-minute sync: demo what runs, agree next week's modules.

@@ -337,7 +337,7 @@ file overlap:
 - **Shared, built first (M1):** models.py, config.py, http_client.py, cli.py —
   agreed interfaces frozen early so streams don't block each other.
 
-## 11. Development Rules (from AGENTS.md, binding)
+## 11. Development Rules (binding for all contributors)
 
 - Build one module at a time; never the whole app in one step.
 - Type hints and docstrings on all public functions.
