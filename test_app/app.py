@@ -131,7 +131,8 @@ def openapi():
 
 def _legacy_user(user: dict) -> dict:
     out = _public_user(user)
-    out["legacy"] = True            # old API leaks an extra field — realistic
+    out["legacy"] = True
+    out["role"] = user["role"]   # <-- the documented v2 API hides this field
     return out
 
 
@@ -158,6 +159,20 @@ def v1_admin_backup():
 def v1_feedback():
     # Referenced only by an INLINE script on the dashboard page.
     return jsonify({"feedback": [], "legacy": True})
+
+
+@app.route("/api/v1/debug/config")
+def v1_debug_config():
+    # Referenced only from the JS bundle via a template literal. A leftover
+    # debug endpoint like this is exactly what shadow-API findings look like.
+    return jsonify({"debug": True, "tracing": "verbose",
+                    "maintenance_key": "demo-not-real"})
+
+
+@app.route("/api/v0/status")
+def v0_status():
+    # Ancient version, referenced only from the JS bundle. Still online.
+    return jsonify({"status": "ok", "version": "v0", "deprecated": True})
 
 
 @app.route("/api/v1/contact")

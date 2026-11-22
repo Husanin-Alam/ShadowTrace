@@ -5,7 +5,17 @@ All notable changes to ShadowTrace are recorded here. Format follows
 
 ## [Unreleased]
 
-Nothing yet.
+### Added
+- `present.sh` — a screen-recording-optimized presentation script with
+  narrated steps (spec vs. reality, the 200-decoy trap, the v1 data-leak
+  spotlight, live scan, report walk-through, test suite).
+- Test app: a v0 endpoint, a leftover `/api/v1/debug/config` endpoint, and a
+  realistic data-leak story (hidden v1 user objects expose `role`, which the
+  documented v2 API strips); ground truth extended to 8 endpoints.
+
+### Verified
+- 72/72 tests pass; presentation rehearsal: 8/8 endpoints (100% detection,
+  0 false positives), app starts/stops automatically.
 
 ## [1.1.0] - 2026-11-22
 

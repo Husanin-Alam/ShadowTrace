@@ -6,7 +6,9 @@
     "/api/v1/users",
     "/api/v1/admin/backup",
     "/api/v1/feedback",
-    "/api/v1/contact"
+    "/api/v1/contact",
+    "/api/v1/debug/config",
+    "/api/v0/status"
   ],
   "documented_only": [
     "/api/v2/users/{user_id}"

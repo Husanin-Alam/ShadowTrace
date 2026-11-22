@@ -120,6 +120,12 @@ shadowtrace http://127.0.0.1:5001 --local \
     --ground-truth test_app/ground_truth.json
 ```
 
+> 🎬 **Recording a demo for your supervisor?** Just run `./present.sh` — it
+> starts the target, walks through the story step by step (documentation vs.
+> reality, the HTTP-200 decoy trap, the v1 data-leak spotlight), runs the
+> scan, shows the report, and finishes with the test suite. All you do is
+> press Enter between steps and narrate.
+
 Expected result: the tool finds the **hidden v1 endpoints** (`/api/v1/users`,
 `/api/v1/admin/backup`) that are absent from the official spec, rejects the
 catch-all decoy pages (e.g. `/api/v3/secret`) using the learned baseline,

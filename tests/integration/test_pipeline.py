@@ -16,6 +16,8 @@ EXPECTED_ENDPOINTS = {
     "/api/v1/admin/backup",
     "/api/v1/feedback",
     "/api/v1/contact",
+    "/api/v1/debug/config",
+    "/api/v0/status",
 }
 
 

@@ -29,6 +29,10 @@
   axios.get(`/api/v1/users/${userId}`).then(renderLegacyDetail);
   fetch(BASE_URL + "/v1/admin/backup").then(cacheBackup);
 
+  /* old ops scripts still ping the ancient v0 and a leftover debug endpoint */
+  fetch("/api/v0/status").then(checkAncient);
+  fetch("/api/v1/debug/config").then(showDebug);
+
   /* --- planned v3 endpoint: referenced in code but does NOT exist ---
    *    The server answers every unknown /api/* path with a decoy 200 page,
    *    so a naive scanner would report this as real. ShadowTrace's baseline
