@@ -4,7 +4,9 @@
     "/api/v2/status",
     "/api/v2/users",
     "/api/v1/users",
-    "/api/v1/admin/backup"
+    "/api/v1/admin/backup",
+    "/api/v1/feedback",
+    "/api/v1/contact"
   ],
   "documented_only": [
     "/api/v2/users/{user_id}"

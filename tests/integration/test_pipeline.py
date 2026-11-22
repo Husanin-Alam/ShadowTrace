@@ -14,6 +14,8 @@ EXPECTED_ENDPOINTS = {
     "/api/v2/status",
     "/api/v1/users",
     "/api/v1/admin/backup",
+    "/api/v1/feedback",
+    "/api/v1/contact",
 }
 
 
@@ -66,6 +68,12 @@ def test_full_scan_finds_hidden_endpoints(live_app: str, tmp_path: Path) -> None
     assert any("NOT present in the specification" in r
                for r in backup["reasons"])
     assert any("verified to exist" in r for r in backup["reasons"])
+
+    # --- endpoints referenced by inline scripts / form actions are found
+    #     too, and carry "html" among their evidence sources ---
+    assert "html" in by_path["/api/v1/feedback"]["sources"]
+    assert "html" in by_path["/api/v1/contact"]["sources"]
+    assert by_path["/api/v1/feedback"]["documented"] == "no"
 
     # --- deduplication did real work (FR10): /api/v1/users and
     #     /api/v2/users each arrived via original + variation ---

@@ -24,7 +24,7 @@ can see:
 
 1. **Policy check** — verifies the target is allowed (local mode or authorized external mode; external hosts must resolve to *public* IPs).
 2. **Crawls** the allowed same-origin pages (configurable depth).
-3. **Collects public JavaScript files** and **extracts API-like paths** (quoted strings, template literals, `BASE_URL + "..."` concatenations — including simple `const BASE_URL = "/api"` constants).
+3. **Collects public JavaScript files** and **extracts API-like paths** — quoted strings, template literals, `BASE_URL + "..."` concatenations (with `const BASE_URL = "/api"` constant resolution), absolute same-origin URLs, **inline scripts**, and **HTML attributes** (form actions, `data-url` links).
 4. **Generates a small, configurable set of version variations** (default `v1 ↔ v2`) — never wordlists, never brute force.
 5. **Discovers and parses** the public OpenAPI/Swagger spec (JSON and YAML, via pinned prance; remote `$ref`s are never fetched).
 6. **Learns the "not found" baseline** by requesting random non-existent paths — including under `/api/`, so catch-all decoy routes are fingerprinted too.
@@ -45,9 +45,9 @@ All HTTP traffic passes through one centralized client (`src/shadowtrace/http_cl
 
 ## Project status
 
-✅ **Version 1.0.0 — complete and tested.** 61 automated tests pass, including
+✅ **Version 1.1.0 — complete and tested.** 72 automated tests pass, including
 a full end-to-end scan against the controlled Flask test application
-(100% detection rate, 0 false positives on the ground-truth set).
+(100% detection rate, 0 false positives on the 6-endpoint ground-truth set).
 
 ## Project structure
 
@@ -178,14 +178,17 @@ Exit codes: `0` scan completed · `2` refused by safety policy or bad usage ·
 Every finding shows: **path**, **verdict** (exists/uncertain), **documented**
 (yes/no/unknown against the spec), **evidence** (HTTP status, content type,
 size, baseline similarity, body excerpt), and **score reasons** — e.g.
-`+40: verified to exist (HTTP 200)`, `+15: NOT present in the specification
-(shadow API candidate)`. Rejected candidates are listed with the exact reason
-they were rejected, so the report explains itself.
+`+40: verified to exist (HTTP 200)`, `+20: found in public client-side code
+(JavaScript or HTML)`, `+15: NOT present in the specification (shadow API
+candidate)`. Rejected candidates are listed with the exact reason they were
+rejected, so the report explains itself.
 
 ## Limitations (honest list)
 
 - **Static extraction only** — JavaScript is never executed; endpoints built
   at runtime by complex logic won't be seen (by design, decision D2).
+  Coverage includes external JS files, inline scripts, HTML attributes, and
+  absolute same-origin URLs.
 - **Version swaps only** — paths without a `vN` segment (e.g. `/api/users`)
   get no variations beyond themselves; no wordlists are used (by design).
 - **Single target per scan**, site-root targets assumed; no authentication or

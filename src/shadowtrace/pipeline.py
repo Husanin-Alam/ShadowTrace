@@ -29,7 +29,7 @@ def _to_finding(result: VerifiedResult) -> Finding:
     candidate = result.candidate
     return Finding(
         path=candidate.path,
-        sources=["js"] if candidate.origin_urls else ["guess"],
+        sources=sorted(set(candidate.sources)) or ["guess"],
         variations=list(candidate.variations),
         method=candidate.method,
         http_status=result.http_status,
@@ -69,7 +69,7 @@ def run_scan(
     progress(f"      {len(js_sources)} JS file(s) collected")
 
     progress("[4/9] extracting API-like paths ...")
-    endpoints = extractor.extract_from_sources(js_sources)
+    endpoints = extractor.extract_all(js_sources, pages)
     progress(f"      {len(endpoints)} unique path(s) extracted")
 
     progress("[5/9] generating version variations ...")

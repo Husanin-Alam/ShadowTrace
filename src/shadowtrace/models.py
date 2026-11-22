@@ -28,6 +28,7 @@ class Candidate:
     method: str = "GET"
     variations: list[str] = field(default_factory=lambda: ["original"])
     origin_urls: tuple[str, ...] = ()
+    sources: tuple[str, ...] = ("js",)   # e.g. ("js",) or ("html",) or ("html", "js")
 
 
 @dataclass

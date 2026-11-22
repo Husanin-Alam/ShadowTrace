@@ -44,7 +44,8 @@ def generate(endpoints: list[Endpoint], config: ScanConfig) -> tuple[list[Candid
     index: dict[tuple[str, str], Candidate] = {}
     collapsed = 0
 
-    def add(path: str, variation: str, origins: tuple[str, ...]) -> None:
+    def add(path: str, variation: str, origins: tuple[str, ...],
+            sources: tuple[str, ...]) -> None:
         nonlocal collapsed
         key = ("GET", path)
         existing = index.get(key)
@@ -53,6 +54,7 @@ def generate(endpoints: list[Endpoint], config: ScanConfig) -> tuple[list[Candid
             if variation not in existing.variations:
                 existing.variations.append(variation)
             existing.origin_urls = tuple(sorted(set(existing.origin_urls) | set(origins)))
+            existing.sources = tuple(sorted(set(existing.sources) | set(sources)))
             return
         candidate = Candidate(
             path=path,
@@ -60,17 +62,19 @@ def generate(endpoints: list[Endpoint], config: ScanConfig) -> tuple[list[Candid
             method="GET",
             variations=[variation],
             origin_urls=origins,
+            sources=sources,
         )
         index[key] = candidate
         candidates.append(candidate)
 
     for endpoint in endpoints:
         origins = tuple(endpoint.origin_url.split())
-        add(endpoint.path, "original", origins)
+        sources = tuple(endpoint.source.split("+"))
+        add(endpoint.path, "original", origins, sources)
         for version in config.versions:
             swapped = _swap_version(endpoint.path, version)
             if swapped:
-                add(swapped, f"{version}-variation", origins)
+                add(swapped, f"{version}-variation", origins, sources)
 
     log.info("generated %d candidates (versions: %s, %d duplicates merged)",
              len(candidates), ",".join(config.versions), collapsed)

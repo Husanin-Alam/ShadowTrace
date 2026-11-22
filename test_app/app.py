@@ -40,8 +40,13 @@ _PAGE = """<!doctype html>
 
 @app.route("/")
 def index() -> str:
-    return render_template_string(_PAGE, title="Acme Portal",
-                                  body="Welcome to the Acme customer portal.")
+    return render_template_string(
+        _PAGE + """
+  <form action="/api/v1/contact" method="get">
+    <button type="submit">Contact the portal office</button>
+  </form>""",
+        title="Acme Portal",
+        body="Welcome to the Acme customer portal.")
 
 
 @app.route("/about")
@@ -53,6 +58,8 @@ def about() -> str:
 @app.route("/dashboard")
 def dashboard() -> str:
     # Loads the "legacy frontend bundle" that still calls the old v1 API.
+    # The inline script is the kind of thing real sites leave behind: a small
+    # page-specific snippet that references an endpoint the bundle doesn't.
     return render_template_string(
         """<!doctype html>
         <html><head><title>Dashboard</title></head>
@@ -60,6 +67,11 @@ def dashboard() -> str:
           <h1>Dashboard</h1>
           <p>Loading your widgets...</p>
           <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+          <script>
+            // quick inline config left by the mobile team
+            const FEEDBACK_API = "/api/v1/feedback";
+            fetch(FEEDBACK_API).then(function (r) { return r.json(); });
+          </script>
         </body></html>""")
 
 
@@ -140,6 +152,18 @@ def v1_user(user_id: int):
 def v1_admin_backup():
     # Harmless fake data — the endpoint exists but returns nothing sensitive.
     return jsonify({"backup": "demo-only", "created": "2026-01-01T00:00:00Z"})
+
+
+@app.route("/api/v1/feedback")
+def v1_feedback():
+    # Referenced only by an INLINE script on the dashboard page.
+    return jsonify({"feedback": [], "legacy": True})
+
+
+@app.route("/api/v1/contact")
+def v1_contact():
+    # Referenced only by a form ACTION attribute on the home page.
+    return jsonify({"office": "portal-office@acme.example", "legacy": True})
 
 
 # ---------------------------------------------------------------------------

@@ -28,8 +28,8 @@ def score(finding: Finding) -> Finding:
 
     if finding.verdict == "exists":
         add(40, f"verified to exist (HTTP {finding.http_status})")
-    if "js" in finding.sources:
-        add(20, "found in public JavaScript source")
+    if set(finding.sources) & {"js", "html"}:
+        add(20, "found in public client-side code (JavaScript or HTML)")
     if finding.documented == "yes":
         add(10, "documented in the OpenAPI/Swagger specification")
     elif finding.documented == "no":

@@ -7,6 +7,31 @@ All notable changes to ShadowTrace are recorded here. Format follows
 
 Nothing yet.
 
+## [1.1.0] - 2026-11-22
+
+### Added — real-world coverage improvements
+- **Extractor v2**: endpoints are now collected from three more places that
+  real websites use, all still fully static and read-only:
+  - **inline `<script>` blocks** inside HTML pages,
+  - **HTML attributes** (form `action`, `href`, `data-url`, ...),
+  - **absolute URLs** in JS strings — same-origin ones are kept
+    (off-site API hosts stay out of scope).
+- **Multi-source evidence**: endpoints carry combined sources (e.g.
+  `html+js`), propagated through candidates into findings and reports.
+- Test app: two new shadow endpoints referenced only via an inline script
+  (`/api/v1/feedback`) and a form action (`/api/v1/contact`); ground truth
+  extended to 6 endpoints.
+
+### Changed
+- Scorer: the "+20 primary evidence" rule now covers JavaScript *and* HTML
+  sources ("found in public client-side code").
+- `extractor.extract_all(js_sources, pages)` is the pipeline entry point;
+  `Candidate` carries a `sources` tuple.
+
+### Verified
+- 72/72 tests pass; live full scan: 6/6 ground-truth endpoints found
+  (100% detection, 0 false positives), including both HTML-sourced endpoints.
+
 ## [1.0.0] - 2026-11-22
 
 ### Added — complete implementation (all 14 proposal features)
