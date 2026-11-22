@@ -1,0 +1,19 @@
+{
+  "description": "Ground truth for ShadowTrace evaluation (FR13). These are the REAL endpoints served by test_app/app.py — an outside discovery tool can only find the ones referenced from public JavaScript or the public spec. Templates like {user_id} cannot be discovered and are listed for documentation only.",
+  "endpoints": [
+    "/api/v2/status",
+    "/api/v2/users",
+    "/api/v1/users",
+    "/api/v1/admin/backup"
+  ],
+  "documented_only": [
+    "/api/v2/users/{user_id}"
+  ],
+  "hidden_only": [
+    "/api/v1/users/{user_id}"
+  ],
+  "decoys_that_must_not_be_reported": [
+    "/api/v3/secret",
+    "/api/<anything-else-unmatched>"
+  ]
+}

@@ -1,0 +1,16 @@
+# Fixture: a spec whose schema uses a REMOTE $ref. ShadowTrace must parse
+# the paths without ever fetching the remote reference.
+openapi: 3.0.3
+info:
+  title: Remote Ref Fixture
+  version: 1.0.0
+paths:
+  /api/v9/widgets:
+    get:
+      responses:
+        200:
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "https://evil.example.com/schemas.json#/Widget"

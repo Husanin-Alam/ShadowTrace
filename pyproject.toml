@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "shadowtrace"
+version = "1.0.0"
+description = "External tool for discovering hidden and undocumented API endpoints in web applications (authorized security research only)"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = [
+    "requests==2.34.2",
+    "beautifulsoup4==4.15.0",
+    "prance==26.7.19.0",
+    "Flask==3.1.3",
+]
+
+[project.optional-dependencies]
+dev = ["pytest==9.2.0"]
+
+[project.scripts]
+shadowtrace = "shadowtrace.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
